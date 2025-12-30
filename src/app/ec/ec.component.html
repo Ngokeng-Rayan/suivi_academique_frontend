@@ -1,0 +1,320 @@
+<div class="container mt-5">
+  <h1 class="mb-4">Gestion des ECs (Éléments de Contenu)</h1>
+
+  <!-- Messages d'alerte -->
+  <div
+    *ngIf="successMessage"
+    class="alert alert-success alert-dismissible fade show"
+    role="alert"
+  >
+    <i class="fas fa-check-circle"></i> {{ successMessage }}
+    <button type="button" class="btn-close" (click)="clearMessages()"></button>
+  </div>
+  <div
+    *ngIf="errorMessage"
+    class="alert alert-danger alert-dismissible fade show"
+    role="alert"
+  >
+    <i class="fas fa-exclamation-circle"></i> {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="clearMessages()"></button>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="isLoading" class="text-center mb-4">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Formulaire d'ajout/modification -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">
+        <i class="fas fa-plus-circle"></i>
+        {{ isEditMode ? "Modifier l'EC" : "Ajouter un nouvel EC" }}
+      </h5>
+    </div>
+    <div class="card-body">
+      <form #ecForm="ngForm" (ngSubmit)="onSubmit(ecForm)">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="label_ec" class="form-label"
+                >Libellé EC <span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control"
+                id="label_ec"
+                name="label_ec"
+                ngModel
+                required
+                minlength="3"
+                placeholder="Ex: Programmation Orientée Objet"
+              />
+              <small class="form-text text-muted">Minimum 3 caractères</small>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="code_ue" class="form-label"
+                >UE <span class="text-danger">*</span></label
+              >
+              <select
+                class="form-control"
+                id="code_ue"
+                name="code_ue"
+                ngModel
+                required
+              >
+                <option value="">-- Sélectionner une UE --</option>
+                <option *ngFor="let ue of ues" [value]="ue.code_ue">
+                  {{ ue.code_ue }} - {{ ue.label_ue }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="support_cours" class="form-label"
+                >Support de cours</label
+              >
+              <div class="input-group">
+                <input
+                  type="file"
+                  class="form-control"
+                  id="support_cours"
+                  name="support_cours"
+                  (change)="onFileSelected($event)"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip"
+                />
+                <small class="form-text text-muted d-block mt-2">
+                  <i class="fas fa-info-circle"></i>
+                  Formats: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX, TXT, ZIP (Max
+                  10 Mo)
+                </small>
+              </div>
+              <div *ngIf="fileInputName" class="mt-2 alert alert-info">
+                <i class="fas fa-file"></i> {{ fileInputName }}
+              </div>
+              <div
+                *ngIf="selectedEc?.support_cours && !selectedFile"
+                class="mt-2 alert alert-warning"
+              >
+                <i class="fas fa-check"></i> Fichier actuel:
+                {{ selectedEc?.support_cours }}
+                <button
+                  type="button"
+                  class="btn btn-sm btn-info ms-2"
+                  (click)="downloadSupport(selectedEc!)"
+                  title="Télécharger le fichier"
+                >
+                  <i class="fas fa-download"></i> Télécharger
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-12">
+            <div class="mb-3">
+              <label for="desc_ec" class="form-label">Description</label>
+              <textarea
+                class="form-control"
+                id="desc_ec"
+                name="desc_ec"
+                ngModel
+                rows="3"
+                placeholder="Description détaillée de l'EC"
+              >
+              </textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button
+            type="submit"
+            class="btn btn-success"
+            [disabled]="!ecForm.valid || isLoading"
+          >
+            <i class="fas fa-save"></i>
+            {{ isEditMode ? "Modifier" : "Ajouter" }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetForm()"
+            *ngIf="isEditMode"
+          >
+            <i class="fas fa-times"></i> Annuler
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Liste des ECs -->
+  <div class="card">
+    <div class="card-header bg-secondary text-white">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+          <i class="fas fa-list"></i> Liste des ECs ({{ totalItems }} total)
+        </h5>
+        <div class="d-flex gap-2 align-items-center">
+          <button
+            class="btn btn-sm btn-success"
+            (click)="exportToExcel()"
+            [disabled]="isExporting || ecs.length === 0"
+            title="Exporter en Excel"
+          >
+            <i class="fas fa-file-excel"></i> Excel
+          </button>
+          <button
+            class="btn btn-sm btn-danger"
+            (click)="exportToPdf()"
+            [disabled]="isExporting || ecs.length === 0"
+            title="Exporter en PDF"
+          >
+            <i class="fas fa-file-pdf"></i> PDF
+          </button>
+          <small>Page {{ currentPage }} sur {{ lastPage }}</small>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div *ngIf="ecs.length === 0" class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Aucun EC enregistré pour le moment.
+      </div>
+
+      <div class="table-responsive" *ngIf="ecs.length > 0">
+        <table class="table table-hover table-striped">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Libellé</th>
+              <th>UE</th>
+              <th>Description</th>
+              <th>Support</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let ec of ecs">
+              <td>
+                <strong>{{ ec.code_ec }}</strong>
+              </td>
+              <td>{{ ec.label_ec }}</td>
+              <td>
+                <span class="badge bg-info">{{ ec.code_ue }}</span>
+                <br />
+                <small class="text-muted">{{ getUeLabel(ec.code_ue) }}</small>
+              </td>
+              <td>
+                <small>{{
+                  ec.desc_ec
+                    ? ec.desc_ec.substring(0, 50) +
+                      (ec.desc_ec.length > 50 ? "..." : "")
+                    : "N/A"
+                }}</small>
+              </td>
+              <td>
+                <div *ngIf="ec.support_cours">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-info"
+                    (click)="downloadSupport(ec)"
+                    title="Télécharger le support de cours"
+                  >
+                    <i class="fas fa-file-pdf"></i>
+                    <i class="fas fa-download"></i>
+                  </button>
+                </div>
+                <div *ngIf="!ec.support_cours">
+                  <span class="text-muted small">
+                    <i class="fas fa-ban"></i> Aucun support
+                  </span>
+                </div>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-warning"
+                  (click)="editEc(ec)"
+                  title="Modifier"
+                >
+                  <i class="fas fa-edit"></i> Modifier
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger ms-2"
+                  (click)="deleteEc(ec.code_ec!)"
+                  [disabled]="isLoading"
+                  title="Supprimer"
+                >
+                  <i class="fas fa-trash"></i> Supprimer
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <nav *ngIf="lastPage > 1" class="mt-4">
+        <ul class="pagination justify-content-center">
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <button
+              class="page-link"
+              (click)="goToPage(1)"
+              [disabled]="currentPage === 1"
+            >
+              <i class="fas fa-chevron-left"></i> Première
+            </button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPage === 1">
+            <button
+              class="page-link"
+              (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage === 1"
+            >
+              Précédente
+            </button>
+          </li>
+
+          <li
+            *ngFor="let page of pages"
+            class="page-item"
+            [class.active]="page === currentPage"
+          >
+            <button class="page-link" (click)="goToPage(page)">
+              {{ page }}
+            </button>
+          </li>
+
+          <li class="page-item" [class.disabled]="currentPage === lastPage">
+            <button
+              class="page-link"
+              (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage === lastPage"
+            >
+              Suivante
+            </button>
+          </li>
+          <li class="page-item" [class.disabled]="currentPage === lastPage">
+            <button
+              class="page-link"
+              (click)="goToPage(lastPage)"
+              [disabled]="currentPage === lastPage"
+            >
+              Dernière <i class="fas fa-chevron-right"></i>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</div>

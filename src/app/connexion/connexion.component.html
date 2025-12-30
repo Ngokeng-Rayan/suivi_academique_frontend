@@ -1,0 +1,95 @@
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h5 class="card-title mb-0">
+            <i class="fas fa-sign-in-alt"></i> 🔐 Connexion
+          </h5>
+        </div>
+        <div class="card-body">
+          <!-- Message de succès -->
+          <div
+            *ngIf="successMessage"
+            class="alert alert-success alert-dismissible fade show"
+            role="alert"
+          >
+            {{ successMessage }}
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Close"
+            ></button>
+          </div>
+
+          <!-- Message d'erreur -->
+          <div
+            *ngIf="errorMessage"
+            class="alert alert-danger alert-dismissible fade show"
+            role="alert"
+          >
+            {{ errorMessage }}
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="alert"
+              aria-label="Close"
+            ></button>
+          </div>
+
+          <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+            <div class="form-floating mb-3">
+              <input
+                type="email"
+                class="form-control"
+                id="email"
+                name="email"
+                [(ngModel)]="email"
+                placeholder="Email"
+                required
+                [disabled]="isLoading"
+              />
+              <label for="email">📧 Email</label>
+            </div>
+            <div class="form-floating mb-3">
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                [(ngModel)]="password"
+                placeholder="Mot de passe"
+                required
+                [disabled]="isLoading"
+              />
+              <label for="password">🔑 Mot de passe</label>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="isLoading || !loginForm.valid"
+              >
+                <span *ngIf="!isLoading">
+                  <i class="fas fa-sign-in-alt"></i> Connexion
+                </span>
+                <span *ngIf="isLoading">
+                  <i class="fas fa-spinner fa-spin"></i> Connexion en cours...
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Lien vers inscription -->
+          <hr />
+          <p class="text-center text-muted mb-0">
+            Pas encore de compte?
+            <a href="/inscription" class="text-decoration-none">S'inscrire</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

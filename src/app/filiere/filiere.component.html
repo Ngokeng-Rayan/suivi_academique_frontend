@@ -1,0 +1,303 @@
+<div class="container mt-5">
+  <h1 class="mb-4">Gestion des Filières</h1>
+
+  <!-- Messages d'alerte -->
+  <div
+    *ngIf="successMessage"
+    class="alert alert-success alert-dismissible fade show"
+    role="alert"
+  >
+    {{ successMessage }}
+    <button type="button" class="btn-close" (click)="clearMessages()"></button>
+  </div>
+  <div
+    *ngIf="errorMessage"
+    class="alert alert-danger alert-dismissible fade show"
+    role="alert"
+  >
+    {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="clearMessages()"></button>
+  </div>
+
+  <!-- Formulaire d'ajout -->
+  <div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">Ajouter une nouvelle filière</h5>
+    </div>
+    <div class="card-body">
+      <form method="post" #form="ngForm" (ngSubmit)="onSubmit(form)">
+        <div class="row">
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="code_filiere" class="form-label">Code Filière</label>
+              <input
+                type="text"
+                class="form-control"
+                id="code_filiere"
+                name="code_filiere"
+                ngModel
+                required
+                placeholder="Ex: INF01"
+              />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="label_filiere" class="form-label">Libellé</label>
+              <input
+                type="text"
+                class="form-control"
+                id="label_filiere"
+                name="label_filiere"
+                ngModel
+                required
+                placeholder="Ex: Informatique"
+              />
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="mb-3">
+              <label for="desc_filiere" class="form-label">Description</label>
+              <input
+                type="text"
+                class="form-control"
+                id="desc_filiere"
+                name="desc_filiere"
+                ngModel
+                required
+                placeholder="Description détaillée"
+              />
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success" [disabled]="!form.valid">
+          <i class="fas fa-plus"></i> Ajouter
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Liste des filières -->
+  <div class="card">
+    <div class="card-header bg-secondary text-white">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Liste des filières ({{ totalItems }} total)</h5>
+        <div class="d-flex gap-2 align-items-center">
+          <button
+            class="btn btn-sm btn-success"
+            (click)="exportToExcel()"
+            [disabled]="isExporting || filieres.length === 0"
+            title="Exporter en Excel"
+          >
+            <i class="fas fa-file-excel"></i> Excel
+          </button>
+          <button
+            class="btn btn-sm btn-danger"
+            (click)="exportToPdf()"
+            [disabled]="isExporting || filieres.length === 0"
+            title="Exporter en PDF"
+          >
+            <i class="fas fa-file-pdf"></i> PDF
+          </button>
+          <small>Page {{ currentPage }} sur {{ lastPage }}</small>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div *ngIf="filieres.length === 0" class="alert alert-info">
+        Aucune filière enregistrée pour le moment.
+      </div>
+
+      <div class="table-responsive" *ngIf="filieres.length > 0">
+        <table class="table table-striped table-hover">
+          <thead class="table-dark">
+            <tr>
+              <th>Code</th>
+              <th>Libellé</th>
+              <th>Description</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let filiere of filieres">
+              <td>
+                <strong>{{ filiere.code_filiere }}</strong>
+              </td>
+              <td>{{ filiere.label_filiere }}</td>
+              <td>{{ filiere.desc_filiere }}</td>
+              <td>
+                <button
+                  class="btn btn-sm btn-warning me-2"
+                  (click)="openEditModal(filiere)"
+                  title="Modifier"
+                >
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button
+                  class="btn btn-sm btn-danger"
+                  (click)="openDeleteConfirmModal(filiere)"
+                  title="Supprimer"
+                >
+                  <i class="fas fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination Controls -->
+        <div class="d-flex justify-content-center align-items-center mt-4">
+          <button
+            class="btn btn-outline-secondary me-2"
+            (click)="previousPage()"
+            [disabled]="currentPage === 1 || isLoading"
+            title="Page précédente"
+          >
+            <i class="fas fa-chevron-left"></i> Précédent
+          </button>
+
+          <div class="pagination mb-0" role="group">
+            <button
+              *ngFor="let page of pages"
+              class="btn"
+              [class.btn-primary]="page === currentPage"
+              [class.btn-outline-secondary]="page !== currentPage"
+              (click)="goToPage(page)"
+              [disabled]="isLoading"
+              [attr.aria-label]="'Page ' + page"
+              [attr.aria-current]="page === currentPage ? 'page' : null"
+            >
+              {{ page }}
+            </button>
+          </div>
+
+          <button
+            class="btn btn-outline-secondary ms-2"
+            (click)="nextPage()"
+            [disabled]="currentPage === lastPage || isLoading"
+            title="Page suivante"
+          >
+            Suivant <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div class="text-center mt-3 text-muted small">
+          <p *ngIf="filieres.length > 0">
+            Affichage de {{ (currentPage - 1) * itemsPerPage + 1 }} à
+            {{ Math.min(currentPage * itemsPerPage, totalItems) }} sur
+            {{ totalItems }} filières
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal d'édition -->
+<div class="modal fade" id="editModal" tabindex="-1" *ngIf="selectedFiliere">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Modifier la filière</h5>
+        <button
+          type="button"
+          class="btn-close"
+          (click)="closeEditModal()"
+        ></button>
+      </div>
+      <form #editForm="ngForm" (ngSubmit)="saveEdit(editForm)">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="edit_code" class="form-label">Code Filière</label>
+            <input
+              type="text"
+              class="form-control"
+              id="edit_code"
+              [(ngModel)]="selectedFiliere.code_filiere"
+              name="code_filiere"
+              disabled
+            />
+          </div>
+          <div class="mb-3">
+            <label for="edit_label" class="form-label">Libellé</label>
+            <input
+              type="text"
+              class="form-control"
+              id="edit_label"
+              [(ngModel)]="selectedFiliere.label_filiere"
+              name="label_filiere"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="edit_desc" class="form-label">Description</label>
+            <input
+              type="text"
+              class="form-control"
+              id="edit_desc"
+              [(ngModel)]="selectedFiliere.desc_filiere"
+              name="desc_filiere"
+              required
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="closeEditModal()"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="!editForm.valid"
+          >
+            <i class="fas fa-save"></i> Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmation de suppression -->
+<div
+  class="modal fade"
+  id="deleteConfirmModal"
+  tabindex="-1"
+  *ngIf="selectedFiliere"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirmer la suppression</h5>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          (click)="closeDeleteModal()"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">
+          Êtes-vous sûr de vouloir supprimer la filière
+          <strong>{{ selectedFiliere.code_filiere }}</strong> ?
+        </p>
+        <p class="text-muted mt-2">Cette action ne peut pas être annulée.</p>
+      </div>
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="closeDeleteModal()"
+        >
+          Annuler
+        </button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">
+          <i class="fas fa-trash"></i> Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

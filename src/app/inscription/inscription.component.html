@@ -1,0 +1,196 @@
+<main>
+  <h2 class="alert alert-info text-center">Formulaire d'enregistrement</h2>
+
+  <!-- Success Message -->
+  <div
+    *ngIf="successMessage"
+    class="alert alert-success alert-dismissible fade show w-50 m-auto mb-3"
+    role="alert"
+  >
+    {{ successMessage }}
+  </div>
+
+  <!-- Error Message -->
+  <div
+    *ngIf="errorMessage"
+    class="alert alert-danger alert-dismissible fade show w-50 m-auto mb-3"
+    role="alert"
+  >
+    {{ errorMessage }}
+  </div>
+
+  <!-- Registration Form -->
+  <form
+    (ngSubmit)="onRegister()"
+    #registrationForm="ngForm"
+    class="w-50 m-auto mb-3"
+  >
+    <!-- Code Personnel -->
+    <div class="form-floating mb-3">
+      <input
+        type="text"
+        class="form-control"
+        id="codePers"
+        [(ngModel)]="code_pers"
+        name="code_pers"
+        placeholder="P001"
+        required
+        pattern="[A-Za-z0-9]+"
+        title="Code alphanumérique requis"
+      />
+      <label for="codePers"
+        >Code Personnel <span class="text-danger">*</span></label
+      >
+    </div>
+
+    <!-- Nom -->
+    <div class="form-floating mb-3">
+      <input
+        type="text"
+        class="form-control"
+        id="nomPers"
+        [(ngModel)]="nom_pers"
+        name="nom_pers"
+        placeholder="Atangana"
+        required
+        minlength="2"
+        title="Nom requis (min 2 caractères)"
+      />
+      <label for="nomPers">Nom <span class="text-danger">*</span></label>
+    </div>
+
+    <!-- Prenom -->
+    <div class="form-floating mb-3">
+      <input
+        type="text"
+        class="form-control"
+        id="prenomPers"
+        [(ngModel)]="prenom_pers"
+        name="prenom_pers"
+        placeholder="Jules"
+      />
+      <label for="prenomPers">Prénom</label>
+    </div>
+
+    <!-- Sexe -->
+    <div class="form-floating mb-3">
+      <select
+        [(ngModel)]="sexe_pers"
+        name="sexe_pers"
+        id="sexePers"
+        class="form-select"
+        required
+        title="Sélectionnez un sexe"
+      >
+        <option value="">-- Sélectionnez --</option>
+        <option value="M">Masculin</option>
+        <option value="F">Féminin</option>
+      </select>
+      <label for="sexePers">Sexe <span class="text-danger">*</span></label>
+    </div>
+
+    <!-- Phone -->
+    <div class="form-floating mb-3">
+      <input
+        type="tel"
+        class="form-control"
+        id="phonePers"
+        [(ngModel)]="phone_pers"
+        name="phone_pers"
+        placeholder="+237 6XX XXX XXX"
+        required
+        minlength="8"
+        title="Numéro de téléphone requis"
+      />
+      <label for="phonePers"
+        >Téléphone <span class="text-danger">*</span></label
+      >
+    </div>
+
+    <!-- Email (login_pers) -->
+    <div class="form-floating mb-3">
+      <input
+        type="email"
+        class="form-control"
+        id="emailPers"
+        [(ngModel)]="login_pers"
+        name="login_pers"
+        placeholder="jules@example.com"
+        required
+        title="Email valide requis"
+      />
+      <label for="emailPers">Email <span class="text-danger">*</span></label>
+    </div>
+
+    <!-- Type Personnel -->
+    <div class="form-floating mb-3">
+      <select
+        [(ngModel)]="type_pers"
+        name="type_pers"
+        id="typePers"
+        class="form-select"
+        required
+      >
+        <option *ngFor="let type of personnelTypes" [value]="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+      <label for="typePers"
+        >Type Personnel <span class="text-danger">*</span></label
+      >
+    </div>
+
+    <!-- Password -->
+    <div class="form-floating mb-4">
+      <input
+        type="password"
+        class="form-control"
+        id="pwdPers"
+        [(ngModel)]="pwd_pers"
+        name="pwd_pers"
+        placeholder="••••••••"
+        required
+        minlength="6"
+        title="Mot de passe requis (min 6 caractères)"
+      />
+      <label for="pwdPers"
+        >Mot de passe <span class="text-danger">*</span></label
+      >
+      <small class="form-text text-muted d-block mt-1"
+        >Minimum 6 caractères</small
+      >
+    </div>
+
+    <!-- Form Actions -->
+    <div class="row">
+      <div class="col-8">
+        <button type="reset" (click)="resetForm()" class="btn btn-danger w-100">
+          Réinitialiser
+        </button>
+      </div>
+      <div class="col-4">
+        <button
+          type="submit"
+          class="btn btn-success w-100"
+          [disabled]="isLoading || (registrationForm && !registrationForm.valid)"
+        >
+          <span *ngIf="!isLoading">S'enregistrer</span>
+          <span *ngIf="isLoading">
+            <span
+              class="spinner-border spinner-border-sm me-2"
+              role="status"
+              aria-hidden="true"
+            ></span>
+            Enregistrement...
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Login Link -->
+    <p class="text-center mt-3">
+      Vous avez déjà un compte?
+      <a href="/connexion" class="text-decoration-none">Se connecter</a>
+    </p>
+  </form>
+</main>
